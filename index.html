@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歷史檔案室：建國初期的狂熱與反思</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap');
+
+        :root {
+            --bg-color: #F5E6CA; /* 復古米黃紙張色 */
+            --text-main: #2C3E50; /* 墨黑色 */
+            --accent-red: #B22222; /* 歷史暗紅 */
+            --border-color: #8C7B65;
+            --box-bg: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Noto Serif TC', serif;
+            overflow-x: hidden;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        /* 隱藏捲軸但可滾動 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); }
+
+        /* ASCII Art 樣式 */
+        .ascii-art {
+            font-family: monospace;
+            white-space: pre;
+            text-align: center;
+            color: var(--accent-red);
+            font-size: clamp(0.6rem, 1.2vw, 1rem);
+            opacity: 0.85;
+            margin: 2rem 0;
+            letter-spacing: -1px;
+            overflow: hidden;
+        }
+
+        /* 區塊佈局與滾動視差 */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 5%;
+            position: relative;
+            opacity: 0; 
+            transform: translateY(40px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+            box-sizing: border-box;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2 {
+            text-align: center;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 10px;
+            margin-bottom: 2rem;
+            width: fit-content;
+        }
+
+        h1 { font-size: 3rem; font-weight: 900; line-height: 1.2;}
+        h2 { font-size: 2rem; color: var(--accent-red); }
+
+        .story-box {
+            background: var(--box-bg);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 6px 6px 0px var(--border-color);
+            margin-bottom: 2rem;
+            box-sizing: border-box;
+        }
+
+        .typewriter {
+            min-height: 3.5rem;
+            font-weight: bold;
+            font-size: 1.25rem;
+            color: var(--accent-red);
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent-red);
+            padding-left: 1rem;
+        }
+
+        /* 互動按鈕設計 */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--text-main);
+            color: var(--text-main);
+            padding: 12px 24px;
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: var(--accent-red);
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+
+        button:hover { color: #fff; border-color: var(--accent-red); box-shadow: 2px 2px 10px rgba(178,34,34,0.5); transform: translateY(-3px);}
+        button:hover::before { left: 0; }
+
+        /* 隱藏的筆記內容 */
+        .reveal-content {
+            display: none;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-left: 4px solid var(--accent-red);
+            background: rgba(178, 34, 34, 0.05);
+            animation: slideDown 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 名詞解釋 Tooltip */
+        .tooltip {
+            border-bottom: 1px dashed var(--accent-red);
+            position: relative;
+            cursor: help;
+            color: var(--accent-red);
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 250px;
+            background-color: var(--text-main);
+            color: var(--bg-color);
+            text-align: left;
+            border-radius: 4px;
+            padding: 12px;
+            position: absolute;
+            z-index: 10;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.95rem;
+            font-weight: normal;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--text-main) transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+        /* 裝飾線 */
+        .divider {
+            text-align: center;
+            letter-spacing: 5px;
+            color: var(--border-color);
+            margin: 2rem 0;
+        }
+
+        /* 日記特化樣式 */
+        .diary-container {
+            background: #fff;
+            border: 2px solid var(--text-main);
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05), 6px 6px 0px var(--border-color);
+        }
+
+        .diary-btn {
+            background: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--text-main);
+        }
+        
+        .diary-btn.active-58 {
+            background: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        .diary-btn.active-60 {
+            background: var(--accent-red);
+            color: #fff;
+            border-color: var(--accent-red);
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .story-box, .diary-container { padding: 1.5rem; }
+            .btn-group { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="visible">
+        <h1>歷史檔案室：<br>從狂熱到反思</h1>
+        <div class="ascii-art">
+   _________________________________________________________
+  /|     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | |\
+ / |  ★  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | | \
+|__|_____|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__| |
+|  |                                                        | |
+|  |    「超英趕美」、「人有多大膽，地有多大產」            | |
+|  |                                                        | |
+|  |     這是一段關於新中國建國初期的真實記憶...            | |
+|__|________________________________________________________|_|
+        </div>
+        <p style="text-align: center; max-width: 600px;">1949年，中華人民共和國成立。百廢待興，如果你是當時的決策者，你會如何建設這個國家？<br><strong>請向下滾動，翻開歷史的卷宗。</strong></p>
+        <div class="divider">❖ ❖ ❖</div>
+    </section>
+
+    <section class="scroll-element">
+        <h2>卷宗一：百廢待興的起點</h2>
+        <div class="story-box">
+            <p>1949年，經歷了抗日戰爭與國共內戰，中國經濟面臨崩潰。物價飛漲，農民沒有土地，工廠停工。</p>
+            <div class="typewriter" id="tw1">問題：要穩定剛建立的政權，第一步最迫切需要做什麼？</div>
+            <div class="btn-group">
+                <button onclick="reveal('content-1', 'btn-1a')" id="btn-1a">A. 大量興建現代化工廠</button>
+                <button onclick="reveal('content-1', 'btn-1b')" id="btn-1b">B. 把土地分給無地農民</button>
+            </div>
+            <div id="content-1" class="reveal-content">
+                <p><strong>歷史的選擇是 B：<span class="tooltip">土地改革運動<span class="tooltip-text">簡稱「土改」，沒收地主的土地，無償分發給無地或少地的農民。</span></span></strong></p>
+                <p>當時中國有3億多農民，將土地分給他們，立刻提高了生產力，解決了吃飯問題。更重要的是，這讓新政權獲得了廣大農民的鐵血支持，穩定了局面。同時期，政府也發起了「鎮反」、「三反」、「五反」等政治運動來鞏固政權。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-element">
+        <h2>卷宗二：重工業的野心</h2>
+        <div class="ascii-art">
+      /\
+     /  \
+    /____\
+   |      |
+  _|_    _|_
+ |   |  |   |
+ |   |  |   |  ==== 煉鋼爐 ====
+        </div>
+        <div class="story-box">
+            <p>政權穩定後，國家急需現代化。當時的中國決定效仿老大哥「蘇聯」的模式，推行「第一個五年計劃」。</p>
+            <div class="typewriter" id="tw2">思考：為什麼要優先發展鋼鐵、煤炭等重工業，還要進行「三大改造」？</div>
+            <div class="btn-group">
+                <button onclick="reveal('content-2', 'btn-2')" id="btn-2">查閱「一五計劃」核心政策</button>
+            </div>
+            <div id="content-2" class="reveal-content">
+                <p>為了快速建立國防與工業基礎，資源被集中投入重工業。同時推行 <span class="tooltip">三大改造<span class="tooltip-text">對農業、手工業及資本主義工商業進行社會主義改造，將私有制變為公有制。</span></span>：</p>
+                <ul>
+                    <li><strong>工商業公有化：</strong> 私人的店舖和工廠變成了「公私合營」或國營。</li>
+                    <li><strong>農業集體化：</strong> 農民的土地慢慢交給「農業生產合作社」統一耕種。</li>
+                </ul>
+                <p><strong>結果：</strong> 一五計劃<strong>超額完成</strong>，這讓黨內幹部信心大增，產生了「急功冒進」的想法，想要發展得更快！</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-element">
+        <h2>卷宗三：危險的「沉默」</h2>
+        <div class="story-box">
+            <p>因為發展太快，社會出現了一些不良風氣。毛澤東本來鼓勵大家「大鳴大放」，提出批評（鳴放運動），並承諾「<span class="tooltip">言者無罪，聞者足戒<span class="tooltip-text">說出意見的人沒有罪，聽取意見的人可以作為警戒。這是一句古語。</span></span>」。</p>
+            <div class="typewriter" id="tw3">情境：你發現身邊的幹部胡亂指揮，你會挺身而出批評嗎？</div>
+            <div class="btn-group">
+                <button onclick="reveal('content-3', 'btn-3a')" id="btn-3a">A. 勇敢提出批評</button>
+                <button onclick="reveal('content-3', 'btn-3b')" id="btn-3b">B. 保持沉默，明哲保身</button>
+            </div>
+            <div id="content-3" class="reveal-content">
+                <p><strong>歷史的轉折：反右運動</strong></p>
+                <p>因為社會上的批評言論過於猛烈（甚至批評到執政黨的根基），毛澤東發起反擊，將近55萬批評者劃為「反黨、反社會主義」的右派分子（以言入罪）。</p>
+                <p><strong>深遠影響：</strong> 從此全國上下噤若寒蟬，<strong>沒人敢再說真話</strong>。這為後來「大躍進」中出現的各種荒謬造假，埋下了伏筆。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-element">
+        <h2>卷宗四：狂熱的「三面紅旗」</h2>
+        <div class="ascii-art">
+   | | |
+  /|/|/|  (總路線 / 大躍進 / 人民公社)
+        </div>
+        <div class="story-box">
+            <p>1958年，為了展現社會主義的優越性，期望在十五年內「超英趕美」，國家推出了「三面紅旗」運動。</p>
+            <div class="typewriter" id="tw4">情境：上級下達了「全民大煉鋼」的指標，但村裡根本沒有鐵礦，你該怎麼辦？</div>
+            <div class="btn-group">
+                <button onclick="triggerTrap()" id="btn-4a">A. 如實向上級報告沒有鐵礦</button>
+                <button onclick="reveal('content-4', 'btn-4b')" id="btn-4b">B. 砸了家裡的鐵鍋去土爐煉鋼！</button>
+            </div>
+            <div id="content-4" class="reveal-content">
+                <p><strong>你選擇了B（因為選A會被當成右派批鬥）。這就是「大躍進」與「人民公社」的真實寫照：</strong></p>
+                <ul>
+                    <li><strong>土法煉鋼：</strong> 砸鍋賣鐵，煉出來的卻都是不合規格的廢鐵，極大地浪費了人力與資源。</li>
+                    <li><strong>農業浮誇風：</strong> 為了取悅中央，各地虛報產量（搞衛星田）。農民以為糧食多到吃不完，放開肚皮吃飯，造成嚴重浪費。</li>
+                    <li><strong><span class="tooltip">人民公社<span class="tooltip-text">「政社合一」的基層單位，將農民的衣食住行全部集體化管理。</span></span>：</strong> 實行集體所有制，吃大鍋飯。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-element" style="background-color: rgba(178, 34, 34, 0.03); border-top: 1px dashed var(--border-color); border-bottom: 1px dashed var(--border-color);">
+        <h2>❖ 特別檔案：公社社員的日記 ❖</h2>
+        <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">「人民公社」包辦了農民的衣食住行。請切換年份，看看公社食堂裡發生了什麼事？</p>
+        
+        <div class="diary-container">
+            
+            <div class="btn-group" style="margin-top: 0; margin-bottom: 2rem;">
+                <button onclick="switchYear('1958')" id="tab-1958" class="diary-btn active-58" style="transition: none;">1958年：建社初期 (大鍋飯)</button>
+                <button onclick="switchYear('1960')" id="tab-1960" class="diary-btn" style="transition: none;">1960年：困難時期 (大饑荒)</button>
+            </div>
+
+            <div id="diary-1958" style="display: block; animation: slideDown 0.5s ease;">
+                <h3 style="color: var(--text-main); margin-top: 0;">1958年秋：「放開肚皮吃飯」</h3>
+                <ul style="line-height: 2;">
+                    <li><strong>財產充公：</strong> 村長說現在是「共產」了，家裡的鐵鍋、農具、連養的雞豬都要交給公社統一管理。</li>
+                    <li><strong>公共食堂：</strong> 村裡建了個大食堂，標語寫著「吃飯不花錢，努力搞生產」。大家一到飯點就去吃大鍋飯，白麵饅頭隨便吃，真像到了天堂！</li>
+                    <li><strong>軍事化生活：</strong> 每天早上聽廣播、吹哨子起床，排著隊像軍隊一樣下田幹活。這就是「政社合一」。</li>
+                </ul>
+                <div style="background: var(--bg-color); padding: 1rem; border-left: 4px solid var(--text-main); margin-top: 1.5rem;">
+                    <strong>學生的思考：</strong> 如果吃飯不要錢，做多做少都能吃飽，大家還會愛惜糧食、拼命幹活嗎？
+                </div>
+            </div>
+
+            <div id="diary-1960" style="display: none; animation: slideDown 0.5s ease;">
+                <h3 style="color: var(--accent-red); margin-top: 0;">1960年冬：「做多做少一個樣」</h3>
+                <ul style="line-height: 2;">
+                    <li><strong>糧食枯竭：</strong> 之前為了報喜（虛報豐收），糧食都上繳給國家了。現在食堂停伙，連稀粥都喝不上，大家只能去啃樹皮、吃觀音土。</li>
+                    <li><strong>無法開伙：</strong> 想自己煮飯？家裡的鐵鍋去年就被砸了拿去「土法煉鋼」，現在連煮熱水的工具都沒有。</li>
+                    <li><strong>失去動力：</strong> 反正地是公家的，幹得多也吃不飽，幹得少也一樣餓肚子（吃大鍋飯的弊端）。大家下田就是磨洋工、偷懶，糧食產量直線下降。</li>
+                </ul>
+                <div style="background: var(--bg-color); padding: 1rem; border-left: 4px solid var(--accent-red); margin-top: 1.5rem;">
+                    <strong>老師的話：</strong> 這就是筆記中提到的<strong>「公有制下損害農民的生產積極性」</strong>。沒有了多勞多得的獎勵機制，集體經濟最終陷入崩潰。
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-element">
+        <h2>卷宗五：沉痛的代價</h2>
+        <div class="story-box">
+            <p>錯誤的經濟政策（人禍），加上自然災害（天災）以及蘇聯斷絕援助，中國迎來了「三年經濟困難時期」。</p>
+            <div class="typewriter" id="tw5">最終結果：全國大饑荒，數千萬人非正常死亡。</div>
+            <div class="btn-group">
+                <button onclick="reveal('content-5', 'btn-5')" id="btn-5">查閱「劉少奇的調查與挽救」</button>
+            </div>
+            <div id="content-5" class="reveal-content">
+                <p>面對空前危機，毛澤東退居二線，由國家主席劉少奇上場處理。劉少奇深入鄉村調查後直言，這場災難是<strong>「三分天災，七分人禍」</strong>，指出是三面紅旗的失誤造成的。</p>
+                <p><strong>挽救措施：</strong> 為了重新激勵農民，劉少奇與鄧小平等人推出了 <span class="tooltip">三自一包<span class="tooltip-text">允許農民有自留地、自由市場、自負盈虧，並包產到戶（自己種的糧食達標後，剩下的歸自己）。</span></span> 等政策。這打破了「大鍋飯」，成功挽救了瀕臨崩潰的經濟。</p>
+                <p style="color: var(--accent-red); margin-top: 1.5rem; font-weight: bold;"><em>▶ 歷史的伏線：劉少奇的做法雖然救了經濟，但也引發了毛澤東對其「走資本主義道路」的不滿，埋下了日後發動「文化大革命」的伏線。</em></p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 滾動視差與元素顯示動畫 (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // 觸發打字機效果，確保只觸發一次
+                    const tw = entry.target.querySelector('.typewriter');
+                    if (tw && !tw.classList.contains('typed')) {
+                        typeEffect(tw);
+                        tw.classList.add('typed');
+                    }
+                }
+            });
+        }, { threshold: 0.25 });
+
+        document.querySelectorAll('.scroll-element').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // 打字機效果函數
+        function typeEffect(element) {
+            const text = element.innerHTML;
+            element.innerHTML = '';
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i < text.length) {
+                    // 處理 HTML 標籤（避免打字機切斷 <span> 等標籤）
+                    if(text.charAt(i) === '<') {
+                        let tag = '';
+                        while(text.charAt(i) !== '>' && i < text.length) {
+                            tag += text.charAt(i);
+                            i++;
+                        }
+                        tag += '>';
+                        element.innerHTML += tag;
+                    } else {
+                        element.innerHTML += text.charAt(i);
+                    }
+                    i++;
+                } else {
+                    clearInterval(timer);
+                }
+            }, 40); // 打字速度，越小越快
+        }
+
+        // 顯示隱藏內容的按鈕邏輯
+        function reveal(contentId, btnId) {
+            const content = document.getElementById(contentId);
+            content.style.display = 'block';
+            
+            // 處理按鈕樣式
+            const btn = document.getElementById(btnId);
+            if(btn) {
+                // 將同一組的其他按鈕變暗，凸顯學生的選擇
+                const siblings = btn.parentElement.children;
+                for(let sibling of siblings) {
+                    if(sibling.id !== btnId) {
+                        sibling.style.opacity = '0.4';
+                        sibling.style.pointerEvents = 'none';
+                    }
+                }
+                // 鎖定被點擊的按鈕
+                btn.style.backgroundColor = 'var(--text-main)';
+                btn.style.color = 'var(--bg-color)';
+                btn.style.pointerEvents = 'none';
+            }
+            
+            // 滾動到顯示出來的內容
+            setTimeout(() => {
+                content.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // 大躍進陷阱題警告
+        function triggerTrap() {
+            alert("⚠️ 歷史檔案系統警告：\n\n在經歷了『反右運動』後，講真話會被劃為右派批鬥！\n為了自保和生存，你只能迎合上意，加入造假的行列。\n\n請選擇 B 選項。");
+        }
+
+        // 日記年份切換邏輯
+        function switchYear(year) {
+            const btn58 = document.getElementById('tab-1958');
+            const btn60 = document.getElementById('tab-1960');
+            const diary58 = document.getElementById('diary-1958');
+            const diary60 = document.getElementById('diary-1960');
+
+            if (year === '1958') {
+                btn58.classList.add('active-58');
+                btn58.classList.remove('diary-btn'); // 移除基礎樣式
+                
+                btn60.classList.remove('active-60');
+                btn60.classList.add('diary-btn');
+
+                diary58.style.display = 'block';
+                diary60.style.display = 'none';
+            } else {
+                btn60.classList.add('active-60');
+                btn60.classList.remove('diary-btn');
+                
+                btn58.classList.remove('active-58');
+                btn58.classList.add('diary-btn');
+
+                diary58.style.display = 'none';
+                diary60.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
